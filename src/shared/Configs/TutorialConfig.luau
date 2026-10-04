@@ -7,7 +7,7 @@ local TutorialConfig = {}
 -- (TutorialService's activation hooks) and the client spotlights the button.
 TutorialConfig.Sections = {
 	"ChopTrees", -- TreesService: first tree broken
-	"Steal", -- CarryEggsService: an egg picked up (the ladder is the means, not a step)
+	"Steal", -- CarryEggsService: an egg picked up (the bridge is the means, not a step)
 	"PlaceEgg", -- GrowingEggsService: egg placed in the base
 	"WaitEgg", -- GrowingEggsService: that egg is ready to hatch
 	"HatchEgg", -- InventoryService: hatched animal granted
@@ -22,7 +22,7 @@ TutorialConfig.Sections = {
 -- Banner text (Main.Frames.Tutorial). WaitEgg gets the live countdown appended.
 TutorialConfig.Text = {
 	ChopTrees = "Chop a tree to get wood!",
-	Steal = "Build a ladder and steal an egg!",
+	Steal = "Build a bridge and steal an egg!",
 	PlaceEgg = "Bring the egg home and place it in your base.",
 	WaitEgg = "Wait for the egg to hatch",
 	HatchEgg = "Hatch the egg!",

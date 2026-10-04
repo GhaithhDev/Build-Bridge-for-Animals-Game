@@ -18,7 +18,7 @@
 	refusing or overcharging.
 
 	The stat itself is only read by TreesService (as the ceiling on each tree's
-	Wood grant); it doesn't gate spending in BuildLadderService.
+	Wood grant); it doesn't gate spending in BuildBridgeService.
 ]]
 
 --//Services

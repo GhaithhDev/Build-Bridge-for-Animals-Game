@@ -198,7 +198,7 @@ local function SpawnEggsInArea(floor: BasePart)
     end
 
     -- Centre the grid on the floor so the floored-away remainder becomes an even
-    -- margin on each side rather than a gap along two edges (same as ClimbGeneration).
+    -- margin on each side rather than a gap along two edges (same as BridgeGeneration).
     local originX = -(columns - 1) * spacing / 2
     local originZ = -(rows - 1) * spacing / 2
     for column = 0, columns - 1 do

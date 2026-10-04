@@ -216,26 +216,21 @@ return {
 		Equip = { Name = "EquipAxe", Type = "Function" }, -- (axeId) -> boolean
 	},
 
-	Climb = {
+	Bridge = {
 		-- Client to server (tileCount): "I built this many tiles, take the Wood."
 		-- An Event, not a Function, so the build never waits on the round-trip -
-		-- BuildLadderController predicts affordability locally and settles on the
+		-- BuildBridgeController predicts affordability locally and settles on the
 		-- ack below.
-		BuildTiles = { Name = "BuildClimbTiles", Type = "Event" },
+		BuildTiles = { Name = "BuildBridgeTiles", Type = "Event" },
 		-- Server to client (requestedCost, newWood): the authoritative balance
 		-- after a BuildTiles request was processed, so the client's prediction
 		-- can drop that request from its in-flight total.
-		BuildTilesAck = { Name = "BuildClimbTilesAck", Type = "Event" },
-		-- Server to client (no args): let go of the ladder, something is about to
-		-- move this character. Climbing is client-authoritative, so a live
-		-- AlignPosition on the client's own root part would drag it straight back
-		-- through a server PivotTo. Fired by TeleportPrep.Prepare.
-		ForceStop = { Name = "ForceStopClimb", Type = "Event" },
+		BuildTilesAck = { Name = "BuildBridgeTilesAck", Type = "Event" },
 		-- Server to client (no args): the player just banked eggs in Bases, so
-		-- their built ladder goes back to unbuilt. Fired by ZoneTrackerService
-		-- only on a real claim - crossing empty-handed keeps the ladder - and by
+		-- their built bridge goes back to unbuilt. Fired by ZoneTrackerService
+		-- only on a real claim - crossing empty-handed keeps the bridge - and by
 		-- TreesService when the player breaks a non-VIP tree.
-		ResetLadder = { Name = "ResetClimbLadder", Type = "Event" },
+		ResetBridge = { Name = "ResetBridge", Type = "Event" },
 	},
 
 	Gifting = {

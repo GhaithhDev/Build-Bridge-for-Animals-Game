@@ -2,7 +2,7 @@ local BigNumber = require(game.ReplicatedStorage.Shared.Modules.BigNumber)
 
 local Template = {
 	Cash = BigNumber.New( 0),
-	Wood = 0, -- plain number: granted by TreesService per chopped tree, spent by BuildLadderService per climb tile, shown in leaderstats
+	Wood = 10, -- plain number: granted by TreesService per chopped tree, spent by BuildBridgeService per bridge tile, shown in leaderstats
 	-- Ceiling on Wood: TreesService clamps each tree's grant so Wood never
 	-- exceeds it; raised +1 at a time by WoodCapacityService (Cash purchase).
 	-- Plain number so it replicates to Player.PlayerData.WoodCapacity. Must
@@ -44,7 +44,7 @@ local Template = {
 	DiscoveredAnimals = {},
 	ClaimedIndexRewards = {}, -- keyed by animal name, one Cash/Speed claim each
 
-	TutorialCompleted = false,
+	TutorialCompleted = true,
 
 	-- The HUD's Auto Swing toggle (LeftIcons.AutoSwing, AutoSwingController):
 	-- with it on, AxeController keeps swinging at whatever tree is in reach

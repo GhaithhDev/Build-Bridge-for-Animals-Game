@@ -14,16 +14,18 @@
 local WoodCapacityConfig = {}
 
 WoodCapacityConfig.BaseCapacity = 10 -- starting capacity; must match Data/Template.lua's WoodCapacity
--- Hard cap on WoodCapacity. Climbing every wall to AncientLands takes ~138 Wood
--- (131 tile rows plus the odd seam double-build), so 150 leaves a little slack.
+-- Hard cap on WoodCapacity. TODO(bridge): retune once the bridge map exists.
+-- These numbers were sized for the ladder map (every wall to AncientLands took
+-- ~138 Wood); a crossing now costs about gap length / BridgePart hitbox depth.
 WoodCapacityConfig.MaxCapacity = 150
 WoodCapacityConfig.CapacityPerUpgrade = 1 -- Wood capacity gained per purchase
 
 -- Power curve: the +1 bought at capacity c costs
 -- UpgradeCostScale * (c / BaseCapacity) ^ UpgradeCostExponent + UpgradeCostFlat.
 -- Unlike a fixed-ratio exponential it grows fastest early and flattens late,
--- which tracks the per-area income jumps: the Wood each area needs (15, 26, 39,
--- 56, 78, 105, 138) costs about the same share of the previous area's income.
+-- which tracks the per-area income jumps: the Wood each area needed on the
+-- ladder map (15, 26, 39, 56, 78, 105, 138) costs about the same share of the
+-- previous area's income. Retune alongside MaxCapacity for the bridge gaps.
 -- 10 -> 11 is $11k, 56 -> 57 is ~$28M, 149 -> 150 is ~$5B.
 WoodCapacityConfig.UpgradeCostScale = 3000
 WoodCapacityConfig.UpgradeCostExponent = 5.3

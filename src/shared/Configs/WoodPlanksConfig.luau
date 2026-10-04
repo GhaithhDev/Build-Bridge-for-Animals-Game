@@ -17,7 +17,7 @@ WoodPlanksConfig.AssetPath = { "ClimbAssets", "WoodPlank" }
 WoodPlanksConfig.WoodPerPlank = 1
 
 -- Model:ScaleTo applied to every clone. The authored plank is a full-size
--- ladder rung (~7.3 studs long), far too big to carry as-is.
+-- plank (~7.3 studs long), far too big to carry as-is.
 WoodPlanksConfig.Scale = 0.4
 
 -- Rotation applied to each plank inside its slot. The authored pivot stands the

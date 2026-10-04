@@ -13,8 +13,7 @@
 	so the "no teleporting while carrying an egg" rule has to live where the
 	client can't skip it. The cost of moving from here is that other things are
 	already driving the character - a treadmill lock re-pins it every Heartbeat,
-	a climb holds it with a client-side AlignPosition - and each of them beats a
-	PivotTo. TeleportPrep detaches both; see its header.
+	which beats a PivotTo. TeleportPrep detaches it; see its header.
 
 	Landing: the marker's facing is flattened to yaw (the Trees/Shops parts are
 	pitched a few degrees to sit on sloped ground, and a pitched character
@@ -185,10 +184,8 @@ function PlayerTeleportService.TeleportToCFrame(player: Player, markerCFrame: CF
 		return false
 	end
 
-	-- Releases a treadmill lock and tells the client to let go of any ladder.
-	-- The returned grace is deliberately not waited on: 150ms added to every
-	-- button press is a worse trade than a one-frame tug in the rare case where
-	-- the player was climbing, and ClimbLoop's displacement guard catches that.
+	-- Releases a treadmill lock. The returned grace is deliberately not waited
+	-- on, so a caller like BridgeFallService never adds a yield to every move.
 	TeleportPrep.Prepare(player)
 
 	rootPart.AssemblyLinearVelocity = Vector3.zero

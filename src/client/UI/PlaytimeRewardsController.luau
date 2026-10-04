@@ -200,7 +200,7 @@ end
 
 -- Same gates as the daily rewards auto-open: never during the tutorial, and
 -- never over another open panel. Also only in the Bases area, so it never
--- blurs the screen mid-climb or mid-steal.
+-- blurs the screen mid-crossing or mid-steal.
 local function tryAutoOpen()
 	if not autoOpenPending or not popupController then
 		return

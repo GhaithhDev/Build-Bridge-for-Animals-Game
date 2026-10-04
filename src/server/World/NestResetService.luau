@@ -94,9 +94,8 @@ local function PullPlayersBack(borderPart: BasePart, groundY: number)
 	local targetZ = borderPart.Position.Z + NestResetConfig.TELEPORT_BUFFER
 	local players = ZoneTrackerService.GetPlayersInZone(ZoneConfig.Zones.Animals)
 
-	-- Detach whatever else is driving these characters before any of them moves -
-	-- above all a climb, which lives on the client and would drag them back to the
-	-- ladder through the PivotTo below. Prepared in one pass and waited on once, so
+	-- Detach whatever else is driving these characters before any of them moves
+	-- (a treadmill lock). Prepared in one pass and waited on once, so
 	-- the grace costs the same for one player as for ten. Safe to yield here:
 	-- RunNightEvent sealed the border before calling us, so nobody can use the
 	-- window to slip across. Someone who walks into the zone during it isn't pulled
@@ -136,8 +135,7 @@ local function PullPlayersBack(borderPart: BasePart, groundY: number)
 
 		-- The client keeps network ownership through this. Taking it for the move
 		-- was the old attempt at stopping the teleport from racing the client's
-		-- own physics, and it only made movement feel delayed afterwards - what
-		-- was actually racing us is a climb, and TeleportPrep above ends it.
+		-- own physics, and it only made movement feel delayed afterwards.
 		rootPart.AssemblyLinearVelocity = Vector3.zero
 		rootPart.AssemblyAngularVelocity = Vector3.zero
 		character:PivotTo(CFrame.lookAt(targetPosition, targetPosition + lookVector))

@@ -2,7 +2,7 @@
 	WoodProductConfig
 
 	The WoodProduct dev product (HUD.Monetization.WoodProduct): one purchase
-	fills Wood up to WoodCapacity - one full climb, whatever the player's stage.
+	fills Wood up to WoodCapacity - one full crossing, whatever the player's stage.
 	(A fixed amount was a single tree's worth that stopped mattering once
 	capacity grew.) AmountFor is the single source of truth for both halves of
 	the purchase: WoodProductService grants it and WoodProductController writes

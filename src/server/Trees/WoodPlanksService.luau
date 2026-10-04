@@ -11,13 +11,13 @@
 	It never has to be told about a change. DataManager.SyncToClient mirrors every
 	Wood write into the server-created Player.PlayerData.Wood NumberValue, so
 	watching that value's Changed signal catches TreesService granting,
-	BuildLadderService charging for climb tiles, and any future writer (admin
+	BuildBridgeService charging for bridge tiles, and any future writer (admin
 	commands) for free - same reason TreesService itself leans on
 	DataManager.Add's sync rather than touching the leaderstat.
 
 	Planks fill a WoodPlanksConfig.Columns x Depth footprint against the back,
 	and rows stack upward for as long as the stat does. They're massless,
-	non-colliding and CanQuery = false, so the humanoid, the climb hitbox scans and
+	non-colliding and CanQuery = false, so the humanoid, the bridge hitbox scans and
 	the bat's swing box all behave exactly as if the pile weren't there.
 ]]
 

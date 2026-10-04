@@ -7,10 +7,10 @@
 	polled every ZoneConfig.CHECK_INTERVAL with the same rule the server uses
 	(Z below the border = Animals, otherwise Bases).
 
-	It exists because climb tiles and trees are client-only state (each player
+	It exists because bridge tiles and trees are client-only state (each player
 	has their own, the server never sees them), so the thing that resets them on
 	a border crossing has to live on the client too. This module is only the
-	trigger - it knows nothing about tiles or trees. BuildLadderController and
+	trigger - it knows nothing about tiles or trees. BuildBridgeController and
 	TreeController connect to ZoneChanged and do their own resetting.
 
 	ZoneChanged fires (newZone, oldZone) on every crossing after the first

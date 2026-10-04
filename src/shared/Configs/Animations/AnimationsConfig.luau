@@ -108,5 +108,4 @@ return {
 	PlayerTreadmillRun = "rbxassetid://913376220",
 	Carry = "rbxassetid://140504368597624",
 	BatSwing = "rbxassetid://86249763798042",
-	Climb = "http://www.roblox.com/asset/?id=507765644"
 }

@@ -45,9 +45,9 @@ EggGuardsConfig.AREA_EXIT_PADDING = 6
 
 -- How far (studs) above the floor's top surface a player still counts as
 -- standing on it. Comfortably clears a jump (~7) and standing on a nest (~3),
--- but cuts loose someone climbing the wall up to the next area - the climb
--- walls sit just inside the lower floor's XZ box, and without this cap a guard
--- would stand under the wall and knock climbers off it from below.
+-- but cuts loose anyone well above the floor (e.g. on a bridge or a higher
+-- area's ledge overlapping this floor's XZ box), so a guard never stands
+-- underneath and knocks them off from below.
 EggGuardsConfig.AREA_MAX_HEIGHT = 15
 
 -- How long (seconds) an Idle guard takes to tween back to its spawn point's
