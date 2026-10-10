@@ -24,7 +24,7 @@ local consumableConfirmsSave: { [number]: boolean } = {}
 -- service can react to the same grant.
 local passGrantedHandlers: { [string]: { (Player) -> () } } = {}
 
--- Ownership keys are namespaced by category ("Treadmills_Gold", "Trails_Ember")
+-- Ownership keys are namespaced by category ("Trails_Green", "Auras_Red")
 -- so the same bare pass name can be reused across categories without colliding
 -- in the flat OwnedPasses store.
 local function buildOwnedKey(category: string, passId: string): string

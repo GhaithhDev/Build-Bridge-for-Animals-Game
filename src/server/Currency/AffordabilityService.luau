@@ -2,7 +2,7 @@
 	AffordabilityService
 
 	One place that answers "did this player just become able to afford the next
-	thing feature X sells?" so the features themselves (treadmill/base upgrades,
+	thing feature X sells?" so the features themselves (base upgrades,
 	the axe shop, trails, auras) don't each reimplement the edge-triggering.
 
 	A feature registers a key, its toast message and a getNext(player) that

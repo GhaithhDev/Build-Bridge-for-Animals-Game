@@ -11,9 +11,7 @@
 	for two reasons: every destination is in the Bases zone, and
 	ZoneTrackerService claims a carried egg on any Animals -> Bases crossing,
 	so the "no teleporting while carrying an egg" rule has to live where the
-	client can't skip it. The cost of moving from here is that other things are
-	already driving the character - a treadmill lock re-pins it every Heartbeat,
-	which beats a PivotTo. TeleportPrep detaches it; see its header.
+	client can't skip it.
 
 	Landing: the marker's facing is flattened to yaw (the Trees/Shops parts are
 	pitched a few degrees to sit on sloped ground, and a pitched character
@@ -43,7 +41,6 @@ local Net = require(ReplicatedStorage.Shared.Packages.Net)
 local AreaEggsService = require(ServerScriptService.Server.Eggs.AreaEggsService)
 local PlotAssignment = require(ServerScriptService.Server.Plot.PlotAssignment)
 local PlotBaseSpawner = require(ServerScriptService.Server.Plot.PlotBaseSpawner)
-local TeleportPrep = require(ServerScriptService.Server.World.TeleportPrep)
 
 local PlayerTeleportService = {}
 
@@ -183,10 +180,6 @@ function PlayerTeleportService.TeleportToCFrame(player: Player, markerCFrame: CF
 	if not (rig and humanoid and rootPart) then
 		return false
 	end
-
-	-- Releases a treadmill lock. The returned grace is deliberately not waited
-	-- on, so a caller like BridgeFallService never adds a yield to every move.
-	TeleportPrep.Prepare(player)
 
 	rootPart.AssemblyLinearVelocity = Vector3.zero
 	rootPart.AssemblyAngularVelocity = Vector3.zero

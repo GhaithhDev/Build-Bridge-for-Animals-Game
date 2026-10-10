@@ -1,7 +1,8 @@
 --[[
 	ServerBoostService
 
-	One server-wide, escalating, timed XP multiplier - not per-player data,
+	One server-wide, escalating, timed pet-income multiplier (applied in
+	AnimalsService.GetAnimalMoneyPerSecond) - not per-player data,
 	so its state (level/expiresAt) lives as plain module-level variables here,
 	not DataManager. Buying tier N (2x, 4x, 6x, 8x, 10x - DevProducts.ServerBoost
 	is a 5-entry array, index N = that tier's product) raises the level to at
@@ -27,6 +28,9 @@ local SYNC_INTERVAL = 1
 
 local ServerBoostService = {}
 
+-- Injected in Start(): AnimalsService requires this module for GetMultiplier.
+local AnimalsService
+
 local level = 0
 local expiresAt = 0
 
@@ -36,9 +40,21 @@ function ServerBoostService.GetMultiplier(): number
 	return (os.time() < expiresAt) and level * 2 or 1
 end
 
+-- Every placed animal caches its rate in a MoneyPerSecond attribute, so a
+-- change to the multiplier has to be pushed to every player's animals.
+local function refreshAllAnimalRates()
+	if not AnimalsService then
+		return
+	end
+	for _, player in Players:GetPlayers() do
+		AnimalsService.RefreshMoneyPerSecond(player)
+	end
+end
+
 local function onServerBoostPurchased(newLevel: number)
 	level = math.max(level, newLevel)
 	expiresAt = os.time() + DURATION
+	refreshAllAnimalRates()
 end
 
 local function onRequestServerBoost(player: Player)
@@ -59,7 +75,9 @@ local function onRequestServerBoost(player: Player)
 	MonetizationService.PromptPurchaseById(player, productId)
 end
 
-function ServerBoostService.Start()
+function ServerBoostService.Start(Services)
+	AnimalsService = Services.AnimalsService
+
 	local serverBoostProducts = MonetizationConfig.DevProducts.ServerBoost
 	if serverBoostProducts then
 		for tierLevel, productId in serverBoostProducts do
@@ -81,6 +99,7 @@ function ServerBoostService.Start()
 			local remaining = math.max(0, expiresAt - os.time())
 			if remaining <= 0 and level ~= 0 then
 				level = 0
+				refreshAllAnimalRates()
 			end
 
 			if lastSyncedRemaining ~= remaining then

@@ -10,13 +10,6 @@
 -- entry still at 0.
 return {
 	GamePasses = {
-		SpeedPass = {
-			Tier2 = 3714445869,
-			Tier4 = 3714446057,
-			Tier8 = 3714446149,
-			Tier16 = 3714446239,
-		},
-
 		-- Permanent multiplier unlocks sold in the Shop's Gamepasses section.
 		-- Keys must stay in sync with BoostPassesConfig.
 		Boosts = {
@@ -72,26 +65,12 @@ return {
 			3714195904, --10x
 		},
 
-		SpeedBoost = {
-			3714196018, -- 10 minutes
-			3714196045, -- 30 minutes
-			3714196082, -- 60 minutes
-		},
-
 		MoneyPack = {
 			3714243883, -- Small Cash pack
 			3714243919, -- Big Cash pack
 			3714243968, -- Huge Cash pack
 			3714243999, -- Mega Cash pack
 			3714244084, -- Ultra Cash pack
-		},
-
-		SpeedPack = {
-			3714244172, -- Small Speed Pack
-			3714244211, -- Big Speed Pack
-			3714244257, -- Huge Speed Pack
-			3714244310, -- Mega Speed Pack
-			3714244353, -- Ultra Speed Pack
 		},
 
 		GrowAllEggs = 3714458160,

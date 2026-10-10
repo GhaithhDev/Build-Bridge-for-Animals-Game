@@ -64,7 +64,7 @@ local autoOpenPending = false
 local claiming = false
 
 -- The concrete egg / pet the server has already decided each area tier will
--- pay, by tier index. Cash / Speed tiers never appear here: they stay scaled
+-- pay, by tier index. Cash tiers never appear here: they stay scaled
 -- and are re-resolved from PlayerProgress on every refill.
 local rolledRewards: { [number]: PlaytimeRewardsConfig.PlaytimeReward } = {}
 -- Cards paint only once those rolls have landed, so one can never flash a
@@ -268,7 +268,7 @@ local function onClaimPressed(tierIndex: number)
 	refreshStatus()
 end
 
--- Cash / Speed tiers show what they'd pay right now, so cards are refilled
+-- Cash tiers show what they'd pay right now, so cards are refilled
 -- whenever the published PlayerProgress changes. The area tiers are fixed for
 -- the session by then - rewardForTier hands back the server's roll.
 local function fillCard(card: Frame, tierIndex: number, progress: PlayerProgress.Progress)

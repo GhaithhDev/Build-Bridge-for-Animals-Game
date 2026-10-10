@@ -77,9 +77,7 @@ local RunService = game:GetService("RunService")
 local PathfindingAgent = require(script.Parent.PathfindingAgent)
 
 --//Configs
-local CarrySpeedConfig = require(ReplicatedStorage.Shared.Configs.CarrySpeedConfig)
 local EggGuardsConfig = require(ReplicatedStorage.Shared.Configs.EggGuardsConfig)
-local PainPointOffersConfig = require(ReplicatedStorage.Shared.Configs.PainPointOffersConfig)
 local RemoteConfig = require(ReplicatedStorage.Shared.Configs.RemoteConfig)
 
 --//Modules
@@ -93,7 +91,6 @@ local AnimationService = require(ServerScriptService.Server.Animation.AnimationS
 local AreaEggsService = require(ServerScriptService.Server.Eggs.AreaEggsService)
 local CarryEggsService = require(ServerScriptService.Server.Eggs.CarryEggsService)
 local KnockbackService = require(ServerScriptService.Server.Combat.KnockbackService)
-local PainPointOffersService = require(ServerScriptService.Server.Monetization.PainPointOffersService)
 
 local EggGuardAssets = ReplicatedStorage.Shared.Assets.Animals
 local IceCrystalTemplate = ReplicatedStorage.Shared.Assets.IceCrystal -- Model whose PrimaryPart is the single crystal MeshPart
@@ -272,7 +269,7 @@ local function getPredictedPosition(part: BasePart, player: Player?, fromPositio
 
 	-- Two clamps, tighter one wins. CHASE_MAX_PREDICTION stops a sharp turn
 	-- from flinging the aim point wide; the distance clamp stops it from
-	-- crossing behind the guard. Players run at WalkSpeed 50 and up, so the
+	-- crossing behind the guard. Players run at WalkSpeed 50, so the
 	-- raw offset is routinely 10+ studs - without this, a carrier closing in
 	-- puts the aim point on the far side of the guard and it turns around and
 	-- sprints away from someone standing right in front of it. Leaving
@@ -481,8 +478,8 @@ end
 
 -- The guard's base chase speed (studs/s), before stepChase's distance bonus.
 -- WalkSpeed still comes off the Humanoid even though the Humanoid isn't
--- moving anything: it's where each species' speed is authored (the Goose is
--- deliberately faster than the Chicken).
+-- moving anything: it's where each species' speed is authored, on its
+-- template under Shared.Assets.Animals.
 local function getChaseSpeed(state): number
 	return (state.humanoid and state.humanoid.WalkSpeed or 16) * EggGuardsConfig.CHASE_SPEED_MULTIPLIER
 end
@@ -497,12 +494,6 @@ end
 local function catchTarget(state, target: BasePart)
 	local rig = target.Parent :: Model
 
-	-- Read before the drop clears it: the eggs' slowdown is part of why they
-	-- got caught, so the Speed offer below has to cover it. The slowest one is
-	-- what was actually setting their speed (see TreadmillService).
-	local carriedEgg = AreaEggsService.GetSlowestCarried(rig)
-	local carryModifier = CarrySpeedConfig.GetModifier(carriedEgg and carriedEgg:GetAttribute("Area"))
-
 	CarryEggsService.ForceDropEggs(rig)
 
 	-- A character mid-removal can briefly have no player - only a real player
@@ -511,7 +502,6 @@ local function catchTarget(state, target: BasePart)
 	if victim then
 		Notify.Send(victim, "error", "A guard caught you!")
 		Net:RemoteEvent(RemoteConfig.UIEffects.FlashScreen.Name):FireClient(victim, "Red")
-		PainPointOffersService.OfferSpeed(victim, getChaseSpeed(state), carryModifier, PainPointOffersConfig.CAUGHT_PROMPT_DELAY)
 	end
 
 	KnockbackService.RagdollAndKnockback(

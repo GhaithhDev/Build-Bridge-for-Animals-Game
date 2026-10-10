@@ -51,7 +51,6 @@ local ObjectiveIndicatorController = require(script.Parent.ObjectiveIndicatorCon
 local PopupController = require(script.Parent.PopupController)
 local SoundController = require(script.Parent.Parent.Sound.SoundController)
 local TeleportController = require(script.Parent.TeleportController)
-local TreadmillController = require(script.Parent.Parent.Plot.TreadmillController)
 local TreeController = require(script.Parent.Parent.Trees.TreeController)
 local UIHighlightController = require(script.Parent.UIHighlightController)
 local UIRef = require(script.Parent.UIRef)
@@ -177,19 +176,6 @@ local function GrowingEgg(): Model?
 		end
 	end
 	return first
-end
-
--- The client-spawned treadmill model, or its marker part before it exists.
-local function TreadmillTarget(): Instance?
-	local model = TreadmillController.GetTreadmillModel()
-	if model then
-		return model
-	end
-	local plotNumber = playerBase and playerBase.Name:match("%d+")
-	local functional = Workspace:FindFirstChild("Functional")
-	local markersFolder = functional and functional:FindFirstChild("BaseItemsSpawnCFrames")
-	local markers = plotNumber and markersFolder and markersFolder:FindFirstChild(plotNumber)
-	return markers and markers:FindFirstChild("TreadmillCFrame")
 end
 
 -- A Hub shop's model (Map.Hub.<shop>.<shop>, the thing AffordNoticeController hangs the
@@ -360,9 +346,6 @@ local sectionTargets: { [string]: () -> (Instance?, boolean) } = {
 	end,
 	PlacePet = function()
 		return GetBaseModel().PrimaryPart, false
-	end,
-	Treadmill = function()
-		return TreadmillTarget(), true
 	end,
 }
 

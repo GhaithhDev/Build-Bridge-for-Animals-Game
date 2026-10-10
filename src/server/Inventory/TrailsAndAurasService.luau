@@ -9,8 +9,8 @@
 	equips it on the spot, through the same pass-granted hook that refreshes
 	the "!"; the Equip button then toggles it off/on as before.
 
-	Each equipped item also multiplies Speed gained on the treadmill; see
-	GetSpeedMultiplier, consumed by TreadmillService.TickSpeedGain.
+	Each equipped item also multiplies pet Cash income; see GetCashMultiplier,
+	consumed by AnimalsService.GetAnimalMoneyPerSecond.
 
 	Also registers the cheapest unowned trail and aura with
 	AffordabilityService (keys "Trail"/"Aura"), which fires the "You can now
@@ -49,8 +49,10 @@ local AURA_PART_NAME = "AuraEffect"
 local TrailsAndAurasService = {}
 
 -- Injected in Start() from the Services table rather than require()d directly,
--- the same way IndexService and PacksService take it.
+-- the same way IndexService and PacksService take it. AnimalsService requires
+-- this module (for GetCashMultiplier), so it has to come in the same way.
 local CurrencyService
+local AnimalsService
 
 local function getConfig(category: string)
 	if category == "Trail" then
@@ -232,11 +234,11 @@ local function applyEquippedVisuals(player: Player)
 	end
 end
 
--- Combined Speed-gain multiplier from the equipped trail and aura. The two
--- stack multiplicatively, matching how TreadmillService.TickSpeedGain already
--- composes the speed pass and server boost. Both config helpers return 1 for
--- "" (nothing equipped) or an unknown id, so this is 1 by default.
-function TrailsAndAurasService.GetSpeedMultiplier(player: Player): number
+-- Combined pet-income multiplier from the equipped trail and aura. The two
+-- stack multiplicatively, matching how AnimalsService.GetAnimalMoneyPerSecond
+-- composes its other boosts. Both config helpers return 1 for "" (nothing
+-- equipped) or an unknown id, so this is 1 by default.
+function TrailsAndAurasService.GetCashMultiplier(player: Player): number
 	local equippedTrail = DataManager.Get(player, "EquippedTrail") or ""
 	local equippedAura = DataManager.Get(player, "EquippedAura") or ""
 	return TrailsConfig.GetMultiplierForEquipped(equippedTrail) * AurasConfig.GetMultiplierForEquipped(equippedAura)
@@ -248,6 +250,10 @@ end
 local function setEquipped(player: Player, category: string, itemId: string)
 	DataManager.Set(player, getEquippedKey(category), itemId)
 	applyEquippedVisuals(player)
+	-- The equipped pair scales pet income, and each animal caches its rate.
+	if AnimalsService then
+		AnimalsService.RefreshMoneyPerSecond(player)
+	end
 end
 
 -- Clicking Equip on an already-equipped item unequips it instead - same
@@ -293,6 +299,7 @@ end
 
 function TrailsAndAurasService.Start(Services)
 	CurrencyService = Services.CurrencyService
+	AnimalsService = Services.AnimalsService
 
 	Net:Handle(RemoteConfig.Inventory.GetInventoryStatus.Name, getStatus)
 	Net:Handle(RemoteConfig.Inventory.BuyWithCash.Name, onBuyWithCash)

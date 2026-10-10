@@ -12,7 +12,6 @@ TutorialConfig.Sections = {
 	"WaitEgg", -- GrowingEggsService: that egg is ready to hatch
 	"HatchEgg", -- InventoryService: hatched animal granted
 	"PlacePet", -- AnimalsService: animal placed in the pen
-	"Treadmill", -- TreadmillService: player locked onto their treadmill
 	"BuyAxe", -- AxesService: an axe granted (cheapest unowned one's cost is given first)
 	"UpgradeCapacity", -- WoodCapacityService: capacity upgraded (next step's cost is given first)
 	"BuyTrail", -- TrailsAndAurasService: a trail granted (cheapest unowned one's cost is given first)
@@ -27,7 +26,6 @@ TutorialConfig.Text = {
 	WaitEgg = "Wait for the egg to hatch",
 	HatchEgg = "Hatch the egg!",
 	PlacePet = "Place your pet in your pen.",
-	Treadmill = "Run on the treadmill to get faster!",
 	BuyAxe = "Buy a new axe at the Axe Shop!",
 	UpgradeCapacity = "Upgrade your wood capacity!",
 	BuyTrail = "Buy a new trail at the Trail Shop!",
@@ -49,14 +47,12 @@ TutorialConfig.IndicatorLabel = {
 	PlaceEgg = "Place the egg here",
 	HatchEgg = "Hatch this egg",
 	PlacePet = "Place your pet here",
-	Treadmill = "Run here",
 	BuyAxe = "Axe Shop",
 	BuyTrail = "Trail Shop",
 }
 
 
--- BuyAxe starts the moment the player locks onto the treadmill (that completes the
--- Treadmill step). When they jump off it, TutorialService drops them at
+-- When BuyAxe becomes active, TutorialService drops the player at
 -- Workspace.Functional[AxeShopTeleportMarker], so they don't have to walk to the shop.
 TutorialConfig.AxeShopTeleportMarker = "AxesShopTp"
 

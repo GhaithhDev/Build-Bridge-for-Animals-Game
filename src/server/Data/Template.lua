@@ -20,10 +20,7 @@ local Template = {
 	InventoryAnimals = {},
 	BaseAnimals = {},
 
-	TreadmillLevel = 1,
 	BaseLevel = 1,
-
-	Speed = 1,
 
 	OwnedPasses = {},
 
@@ -42,7 +39,7 @@ local Template = {
 	EquippedAxe = "",
 
 	DiscoveredAnimals = {},
-	ClaimedIndexRewards = {}, -- keyed by animal name, one Cash/Speed claim each
+	ClaimedIndexRewards = {}, -- keyed by animal name, one Cash claim each
 
 	TutorialCompleted = true,
 

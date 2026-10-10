@@ -8,7 +8,7 @@
 	fetched via the AnimalIndex.GetStatus remote since it's a table and
 	Manager.SyncToClient never replicates those). Clicking a card mirrors it
 	into AnimalStatAndRewards' matching rarity panel and shows that animal's
-	own Cash/Speed reward (IndexConfig.GetAnimalReward), claimable once it's
+	own Cash reward (IndexConfig.GetAnimalReward), claimable once it's
 	discovered; Header.ClaimAll takes every unclaimed reward across all biomes
 	in one press. Completing the whole biome is what unlocks its bat.
 
@@ -52,7 +52,6 @@ local content: ScrollingFrame
 local rarityTemplates: { [string]: Frame } = {}
 local statFrames: { [string]: Frame } = {}
 local rewardFrame: Frame
-local speedRewardLabel: TextLabel
 local moneyRewardLabel: TextLabel
 local claimButton: TextButton
 local claimAllFrame: Frame
@@ -94,9 +93,6 @@ local function RefreshReward(animalName: string)
 
 	if moneyRewardLabel then
 		moneyRewardLabel.Text = NumberFormat.Format(reward.Cash)
-	end
-	if speedRewardLabel then
-		speedRewardLabel.Text = NumberFormat.Format(reward.Speed)
 	end
 
 	local discovered = status.Discovered[animalName] == true
@@ -374,9 +370,7 @@ local function BuildUI()
 	end
 
 	rewardFrame = animalStatAndRewards:WaitForChild("Reward") :: Frame
-	local speedFrame = rewardFrame:WaitForChild("SpeedFrame")
 	local moneyFrame = rewardFrame:WaitForChild("MoneyFrame")
-	speedRewardLabel = speedFrame:WaitForChild("Rewards") :: TextLabel
 	moneyRewardLabel = moneyFrame:WaitForChild("Rewards") :: TextLabel
 
 	local claimRewardsFrame = rewardFrame:WaitForChild("ClaimRewards")

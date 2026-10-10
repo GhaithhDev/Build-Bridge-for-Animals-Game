@@ -46,7 +46,6 @@ local ReplicatedTween = require(ReplicatedStorage.Shared.Modules.ReplicatedTween
 local AreaEggsService = require(ServerScriptService.Server.Eggs.AreaEggsService)
 local CarryEggsService = require(ServerScriptService.Server.Eggs.CarryEggsService)
 local EternalEggService = require(ServerScriptService.Server.Eggs.EternalEggService)
-local TeleportPrep = require(ServerScriptService.Server.World.TeleportPrep)
 local ZoneTrackerService = require(ServerScriptService.Server.Zones.ZoneTrackerService)
 
 local NestResetService = {}
@@ -63,6 +62,25 @@ local barrier: BasePart
 local sealCollider: BasePart
 local activeBarrierCFrame: CFrame
 local barrierHiddenCFrame: CFrame
+local barrierActiveTransparency: number
+
+-- Hidden means fully invisible, not just sunk below the map. Part Transparency
+-- doesn't reach the SurfaceGui (the timer) or any decals, so those go too.
+local function SetBarrierVisible(visible: boolean)
+	barrier.Transparency = if visible then barrierActiveTransparency else 1
+	for _, descendant in barrier:GetDescendants() do
+		if descendant:IsA("SurfaceGui") then
+			descendant.Enabled = visible
+		elseif descendant:IsA("Decal") then
+			-- Covers Texture too (it inherits from Decal); remember the
+			-- authored value so showing it again restores it.
+			if descendant:GetAttribute("ActiveTransparency") == nil then
+				descendant:SetAttribute("ActiveTransparency", descendant.Transparency)
+			end
+			descendant.Transparency = if visible then descendant:GetAttribute("ActiveTransparency") else 1
+		end
+	end
+end
 
 
 -- Replaces the scheduled loop's single task.wait: yields until nextResetAt,
@@ -94,23 +112,7 @@ local function PullPlayersBack(borderPart: BasePart, groundY: number)
 	local targetZ = borderPart.Position.Z + NestResetConfig.TELEPORT_BUFFER
 	local players = ZoneTrackerService.GetPlayersInZone(ZoneConfig.Zones.Animals)
 
-	-- Detach whatever else is driving these characters before any of them moves
-	-- (a treadmill lock). Prepared in one pass and waited on once, so
-	-- the grace costs the same for one player as for ten. Safe to yield here:
-	-- RunNightEvent sealed the border before calling us, so nobody can use the
-	-- window to slip across. Someone who walks into the zone during it isn't pulled
-	-- back, which the next night event settles.
-	local grace = 0
 	for _, player in players do
-		grace = math.max(grace, TeleportPrep.Prepare(player))
-	end
-	if grace > 0 then
-		task.wait(grace)
-	end
-
-	for _, player in players do
-		-- Re-read the character: the grace above is a yield, so anyone who died or
-		-- left during it falls out here.
 		local character = player.Character
 		local rootPart = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if not character or not rootPart then
@@ -191,6 +193,7 @@ function NestResetService.RunNightEvent(scheduled: boolean?, eternalEggName: str
 	end
 
 	barrier.CFrame = barrierHiddenCFrame -- defensive: guarantees the rise always starts from hidden
+	SetBarrierVisible(true)
 	TweenService:Create(Lighting, TweenInfo.new(NestResetConfig.BARRIER_RISE_TIME), { ClockTime = 0 }):Play()
 	ReplicatedTween.Tween(barrier, TweenInfo.new(NestResetConfig.BARRIER_RISE_TIME), { CFrame = activeBarrierCFrame })
 
@@ -228,6 +231,7 @@ function NestResetService.RunNightEvent(scheduled: boolean?, eternalEggName: str
 	Notify.All("info", "All Eggs have been Reset!")
 
 	task.wait(NestResetConfig.BARRIER_FALL_TIME)
+	SetBarrierVisible(false)
 	AreaEggsService.FlushSpawnAnnouncements()
 	if scheduled then
 		EternalEggService.ScheduledNightFinished()
@@ -247,6 +251,8 @@ function NestResetService.Start()
 	activeBarrierCFrame = barrier.CFrame
 	barrierHiddenCFrame = activeBarrierCFrame - Vector3.new(0, barrier.Size.Y + 2, 0)
 	barrier.CFrame = barrierHiddenCFrame
+	barrierActiveTransparency = barrier.Transparency
+	SetBarrierVisible(false)
 	barrier.Parent = Workspace.Functional
 
 	-- Invisible, always sitting at full height - toggling CanCollide is instant,

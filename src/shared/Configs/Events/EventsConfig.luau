@@ -7,7 +7,7 @@ local EventsConfig = {}
 EventsConfig.Events = {
 	UFO = {
 		Name = "UFO Event",
-		Description = "UFOs abduct players and give Speed!",
+		Description = "UFOs abduct players and give Cash!",
 		DefaultDuration = 3 * 60, -- seconds
 	},
 }

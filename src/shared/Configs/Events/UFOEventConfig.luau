@@ -18,13 +18,15 @@ UFOEventConfig.TotalSequenceDuration = UFOEventConfig.CharacterMovingUpDuration
 	+ UFOEventConfig.ApplyingRewardDuration
 	+ UFOEventConfig.CharacterMovingDownDuration
 
--- Seconds of the player's base Speed/s (TreadmillService.GetBaseSpeedPerSecond:
--- treadmill level, Speed Pass, trail/aura - no timed boosts) granted per
--- abduction, so the reward scales with progress like packs and daily rewards.
+-- Seconds of the player's base Cash/s (CurrencyService.GetBaseIncomePerSecond -
+-- no timed boosts) granted per abduction, so the reward scales with progress
+-- like packs and daily rewards. Never less than MinimumReward, since a
+-- brand-new player's income is tiny.
 UFOEventConfig.RewardSeconds = 60
+UFOEventConfig.MinimumReward = 1_000
 
-function UFOEventConfig.GetSpeedReward(speedPerSecond: number): number
-	return math.max(1, math.floor(speedPerSecond * UFOEventConfig.RewardSeconds))
+function UFOEventConfig.GetCashReward(incomePerSecond: number): number
+	return math.max(UFOEventConfig.MinimumReward, math.floor(incomePerSecond * UFOEventConfig.RewardSeconds))
 end
 
 return UFOEventConfig

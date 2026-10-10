@@ -7,11 +7,6 @@ return {
 
 	Monetization = {
 		ShowPurchaseLoading = { Name = "ShowPurchaseLoading", Type = "Event" },
-		-- Server to one client (packIndex, amount): a guard caught them, so show
-		-- the Speed pack offer as HUD.PurchaseSpeedPopup instead of a Robux
-		-- dialog mid-chase. Tapping it fires Shop.RequestPackPurchase like any
-		-- Shop tile, so nothing here fulfils a purchase.
-		ShowSpeedOffer = { Name = "ShowSpeedOffer", Type = "Event" },
 	},
 
 	GroupRewards = {
@@ -75,11 +70,6 @@ return {
 		UnequipAllAnimals = { Name = "UnequipAllAnimals", Type = "Event" }, -- Client to server
 	},
 
-	Treadmill = {
-		RequestUpgrade = { Name = "RequestTreadmillUpgrade", Type = "Event" }, -- Client to server
-		RequestX2Boost = { Name = "RequestTreadmillX2Boost", Type = "Event" }, -- Client to server; answered via PlayerData.TreadmillX2Active
-	},
-
 	Base = {
 		RequestUpgrade = { Name = "RequestBaseUpgrade", Type = "Event" }, -- Client to server
 	},
@@ -94,13 +84,12 @@ return {
 	Shop = {
 		RequestGamePassPurchase = { Name = "RequestGamePassPurchase", Type = "Event" },
 		-- Function (not Event) so the client can await the answer before
-		-- marking Treadmill tiles owned - same reasoning as Inventory's
+		-- marking Gamepass tiles owned - same reasoning as Inventory's
 		-- GetInventoryStatus.
 		GetShopStatus = { Name = "GetShopStatus", Type = "Function" },
-		RequestSpeedBoost = { Name = "RequestSpeedBoost", Type = "Event" },
 		RequestServerBoost = { Name = "RequestServerBoost", Type = "Event" },
-		-- Client to server (packType "Money"|"Speed", index) - one remote for
-		-- both pack sections, the way RequestGamePassPurchase is generic over
+		-- Client to server (packType "Money", index) - one remote for every
+		-- pack section, the way RequestGamePassPurchase is generic over
 		-- GamePasses categories.
 		RequestPackPurchase = { Name = "RequestPackPurchase", Type = "Event" },
 		-- Client to server (no args) - prompts the FreezeGuards dev product. An

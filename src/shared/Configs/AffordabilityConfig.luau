@@ -13,8 +13,7 @@
 	rather than a boolean so the client can re-pop the mark when the target
 	moves on after a purchase without the attribute ever going nil in between.
 
-	Keys in use: "TreadmillUpgrade", "BaseUpgrade" (TreadmillService /
-	PlotUpgradeService), "Axe" (AxesService), "Trail", "Aura"
+	Keys in use: "BaseUpgrade" (PlotUpgradeService), "Axe" (AxesService), "Trail", "Aura"
 	(TrailsAndAurasService), "WoodCapacity" (WoodCapacityService), "EggCarry"
 	(EggCarryCapacityService) - the last two both mark the Hub's UpgradeShop,
 	which is the only place either is sold now that the HUD button is gone.

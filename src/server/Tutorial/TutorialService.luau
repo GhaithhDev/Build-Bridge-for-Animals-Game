@@ -54,7 +54,6 @@ end
 
 local PlayersTutorialProgress = {}
 local PlayersActiveSection = {} -- userId -> the section whose activation hook last ran
-local PendingAxeShopTeleport = {} -- userId -> true from BuyAxe starting until their first jump off the treadmill
 local TutorialService = {}
 
 local function GetPlayerTutorialProgress(player: Player)
@@ -71,7 +70,6 @@ end
 local function ClearPlayerTutorialProgress(player: Player)
     PlayersTutorialProgress[player.UserId] = nil
     PlayersActiveSection[player.UserId] = nil
-    PendingAxeShopTeleport[player.UserId] = nil
 end
 
 local function IsAllCompleted(tutorialProgress)
@@ -132,9 +130,7 @@ local sectionActivated: { [string]: (Player) -> () } = {
 			return
 		end
 		GrantCash(player, cost, "a new axe")
-		-- BuyAxe starts inside TreadmillService's lock, so the teleport waits for
-		-- them to jump off (OnJumpedOffTreadmill).
-		PendingAxeShopTeleport[player.UserId] = true
+		TeleportToAxeShop(player)
 	end,
 	UpgradeCapacity = function(player)
 		local capacity = Manager.Get(player, "WoodCapacity")
@@ -184,18 +180,6 @@ end
 -- the active step.
 function TutorialService.GetActiveSection(player: Player): string?
 	return PlayersActiveSection[player.UserId]
-end
-
--- Called by TreadmillService when a jump releases the player from their treadmill.
--- The first jump off during BuyAxe drops them at the Axe Shop. Only jumping counts,
--- not other releases like a HUD teleport, so a player heading somewhere else on
--- purpose isn't redirected.
-function TutorialService.OnJumpedOffTreadmill(player: Player)
-	if not PendingAxeShopTeleport[player.UserId] or PlayersActiveSection[player.UserId] ~= "BuyAxe" then
-		return
-	end
-	PendingAxeShopTeleport[player.UserId] = nil
-	TeleportToAxeShop(player)
 end
 
 function GiveTutorialData(player: Player)

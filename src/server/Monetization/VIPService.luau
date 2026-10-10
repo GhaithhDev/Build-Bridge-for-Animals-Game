@@ -12,8 +12,7 @@
 	chopped (TreeController -> VIPController) and OwnedPasses is a table, which
 	Manager.SyncToClient never replicates.
 
-	Hooked rather than polled - unlike SpeedPassService's multiplier loop -
-	because RegisterPassGrantedHandler fires out of grantPassAndConfirmSave, once
+	Hooked rather than polled, because RegisterPassGrantedHandler fires out of grantPassAndConfirmSave, once
 	the grant is confirmed durably saved. So the bool can never tell the client
 	"owned" while the server would still refuse the wood.
 ]]
@@ -32,7 +31,7 @@ local PASS_CATEGORY = "Passes"
 local PASS_ID = "VIP"
 
 -- PlayerData key the client reads (VIPController). Never saved - it's derived
--- from OwnedPasses, same as PlaytimeSessionStartedAt or SpeedPassMultiplier.
+-- from OwnedPasses, same as PlaytimeSessionStartedAt.
 local DATA_KEY = "VIP"
 
 local VIPService = {}

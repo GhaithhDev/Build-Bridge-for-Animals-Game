@@ -8,12 +8,12 @@
 
 	Two delivery shapes:
 
-	  Server commands (Instant Night, Grow All Eggs, Speed Boost, Spawn Event,
+	  Server commands (Instant Night, Grow All Eggs, Cash Boost, Spawn Event,
 	  Freeze Guards) run locally and broadcast to every other live server via
 	  MessagingService, JobId-guarded so a server never re-processes its own
 	  broadcast.
 
-	  Player commands (cash, speed, levels, grants) target one player who may
+	  Player commands (cash, levels, grants) target one player who may
 	  be in another server or offline entirely. They are appended to a
 	  DataStore queue keyed by UserId and a broadcast nudge is published;
 	  whichever server holds that player drains the queue with UpdateAsync,
@@ -21,10 +21,11 @@
 	  operation. That atomicity - not the broadcast - is what makes delivery
 	  exactly-once. Offline targets drain the same queue on their next join.
 
-	The Speed multiplier is server-wide rather than per-player, so its state
+	The Cash multiplier is server-wide rather than per-player, so its state
 	lives as plain module-level variables (the same treatment
 	ServerBoostService uses) and is synced to Workspace attributes for
-	ActiveBoostsConfig's "AdminXpBoost" entry to render.
+	ActiveBoostsConfig's "AdminCashBoost" entry to render. AnimalsService
+	applies it to pet income.
 ]]
 
 local DataStoreService = game:GetService("DataStoreService")
@@ -44,7 +45,6 @@ local EventsConfig = require(ReplicatedStorage.Shared.Configs.Events.EventsConfi
 local MonetizationConfig = require(ReplicatedStorage.Shared.Configs.MonetizationConfig)
 local RemoteConfig = require(ReplicatedStorage.Shared.Configs.RemoteConfig)
 local TrailsConfig = require(ReplicatedStorage.Shared.Configs.TrailsConfig)
-local TreadmillConfig = require(ReplicatedStorage.Shared.Configs.TreadmillConfig)
 
 --//Modules
 local BigNumber = require(ReplicatedStorage.Shared.Modules.BigNumber)
@@ -63,14 +63,13 @@ local AdminService = {}
 
 local pendingStore = DataStoreService:GetDataStore("AdminPendingCommands")
 
-local xpMultiplier = 1
-local xpExpiresAt = 0
-local lastSyncedXpMultiplier: number? = nil
-local lastSyncedXpRemaining: number? = nil
+local cashMultiplier = 1
+local cashExpiresAt = 0
+local lastSyncedCashMultiplier: number? = nil
+local lastSyncedCashRemaining: number? = nil
 
 -- Injected in Start() from the Services table rather than require()d here,
--- the same way TreadmillService takes its own dependencies. Several of these
--- sit downstream of AdminService in the require graph.
+-- since several of these sit downstream of AdminService in the require graph.
 local CurrencyService
 local DataManager
 local EggGuardsService
@@ -80,10 +79,21 @@ local InventoryService
 local MonetizationService
 local NestResetService
 local PlotAssignment
-local TreadmillService
+local AnimalsService
 
-function AdminService.GetXpMultiplier(): number
-	return (os.time() < xpExpiresAt) and xpMultiplier or 1
+-- Every placed animal caches its rate in a MoneyPerSecond attribute, so the
+-- Cash Boost starting or ending has to be pushed to every player's animals.
+local function refreshAllAnimalRates()
+	if not AnimalsService then
+		return
+	end
+	for _, player in Players:GetPlayers() do
+		AnimalsService.RefreshMoneyPerSecond(player)
+	end
+end
+
+function AdminService.GetCashMultiplier(): number
+	return (os.time() < cashExpiresAt) and cashMultiplier or 1
 end
 
 ------------------------------------------------------------------
@@ -142,46 +152,6 @@ PLAYER_COMMANDS.SetCash = {
 	Apply = function(player, data)
 		CurrencyService.Set(player, BigNumber.New(data.Amount))
 		return `Set Cash to ${NumberFormat.Format(data.Amount)}`
-	end,
-}
-
-PLAYER_COMMANDS.AddSpeed = {
-	Parse = function(args)
-		local amount, err = parsePositiveAmount(args.A, "speed")
-		if not amount then return nil, err end
-		return { Amount = amount }
-	end,
-	Apply = function(player, data)
-		DataManager.Add(player, "Speed", data.Amount)
-		TreadmillService.ApplySpeed(player)
-		return `Gave {NumberFormat.Format(data.Amount)} Speed`
-	end,
-}
-
-PLAYER_COMMANDS.SetSpeed = {
-	Parse = function(args)
-		local amount = AdminConfig.ParseAmount(args.A)
-		if not amount or amount < 1 then
-			return nil, "Enter a valid speed (1 or higher)."
-		end
-		return { Amount = amount }
-	end,
-	Apply = function(player, data)
-		DataManager.Set(player, "Speed", data.Amount)
-		TreadmillService.ApplySpeed(player)
-		return `Set Speed to {NumberFormat.Format(data.Amount)}`
-	end,
-}
-
-PLAYER_COMMANDS.UpgradeTreadmill = {
-	Parse = function(args)
-		local level, err = parseLevel(args.A, TreadmillConfig.MAX_LEVEL)
-		if not level then return nil, err end
-		return { Level = level }
-	end,
-	Apply = function(player, data)
-		DataManager.Set(player, "TreadmillLevel", data.Level)
-		return `Set treadmill to level {data.Level}`
 	end,
 }
 
@@ -341,10 +311,11 @@ local function handleAction(action: string, data: { [string]: any })
 		if player then
 			task.spawn(drainQueue, player)
 		end
-	elseif action == "SpeedBoost" then
-		xpMultiplier = data.Multiplier
-		xpExpiresAt = os.time() + data.Duration
-		Notify.All("success", `An admin activated a {data.Multiplier}x Speed boost!`)
+	elseif action == "CashBoost" then
+		cashMultiplier = data.Multiplier
+		cashExpiresAt = os.time() + data.Duration
+		refreshAllAnimalRates()
+		Notify.All("success", `An admin activated a {data.Multiplier}x Cash boost!`)
 	elseif action == "InstantNight" then
 		task.spawn(NestResetService.RunNightEvent)
 	elseif action == "SpawnEvent" then
@@ -394,7 +365,7 @@ local SERVER_COMMANDS = {
 		Net:RemoteEvent("AdminAnnouncement"):FireAllClients(player.Name, player.UserId, args.A)
 		return {}
 	end,
-	SpeedBoost = function(args)
+	CashBoost = function(args)
 		local multiplier = tonumber(args.A)
 		local minutes = tonumber(args.B)
 		if not multiplier or multiplier < 1 then
@@ -518,7 +489,7 @@ function AdminService.Start(Services)
 	MonetizationService = Services.MonetizationService
 	NestResetService = Services.NestResetService
 	PlotAssignment = Services.PlotAssignment
-	TreadmillService = Services.TreadmillService
+	AnimalsService = Services.AnimalsService
 
 	Net:Handle(RemoteConfig.Admin.GetStatus.Name, isAdmin)
 	Net:Handle(RemoteConfig.Admin.ResolveTarget.Name, onResolveTarget)
@@ -556,19 +527,23 @@ function AdminService.Start(Services)
 		while true do
 			task.wait(SYNC_INTERVAL)
 
-			local currentMultiplier = AdminService.GetXpMultiplier()
-			if lastSyncedXpMultiplier ~= currentMultiplier then
-				lastSyncedXpMultiplier = currentMultiplier
-				Workspace:SetAttribute("AdminXpMultiplier", currentMultiplier)
+			local currentMultiplier = AdminService.GetCashMultiplier()
+			if lastSyncedCashMultiplier ~= currentMultiplier then
+				-- Covers the boost running out (starting already refreshed).
+				if lastSyncedCashMultiplier ~= nil then
+					refreshAllAnimalRates()
+				end
+				lastSyncedCashMultiplier = currentMultiplier
+				Workspace:SetAttribute("AdminCashMultiplier", currentMultiplier)
 			end
 
 			-- Remaining-seconds attribute for ActiveBoostsConfig's "Server"
 			-- scope entries - the same pattern ServerBoostService uses for
 			-- its own countdown.
-			local remaining = math.max(0, xpExpiresAt - os.time())
-			if lastSyncedXpRemaining ~= remaining then
-				lastSyncedXpRemaining = remaining
-				Workspace:SetAttribute("AdminXpRemainingSeconds", remaining)
+			local remaining = math.max(0, cashExpiresAt - os.time())
+			if lastSyncedCashRemaining ~= remaining then
+				lastSyncedCashRemaining = remaining
+				Workspace:SetAttribute("AdminCashRemainingSeconds", remaining)
 			end
 		end
 	end)

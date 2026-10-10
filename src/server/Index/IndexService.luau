@@ -3,7 +3,7 @@
 
 	Backs the AnimalIndex UI: reports which animals a player has ever
 	discovered (hatched at least once - see InventoryService.GrantAnimal) and
-	which per-animal Cash/Speed rewards they've claimed, then validates and
+	which per-animal Cash rewards they've claimed, then validates and
 	pays out a claim - one animal at a time, or every unclaimed one at once
 	for the header's Claim All. Biome completion (every animal in the biome
 	discovered) is what unlocks that biome's bat - BatsService asks
@@ -37,7 +37,6 @@ local NumberFormat = require(ReplicatedStorage.Shared.Packages.NumberFormat)
 --//Services
 local CurrencyService = require(ServerScriptService.Server.Currency.CurrencyService)
 local DataManager = require(ServerScriptService.Server.Data.Manager)
-local TreadmillService = require(ServerScriptService.Server.Plot.TreadmillService)
 
 local OWNED_CATEGORY = "ClaimedIndexRewards"
 local DISCOVERED_CATEGORY = "DiscoveredAnimals"
@@ -115,18 +114,14 @@ function IndexService.MarkDiscovered(player: Player, animalName: string)
 	pushUnclaimed(player)
 end
 
--- Both claim paths pay out through here and nothing else calls it, so the two
--- toasts live here rather than being duplicated at each call site. A claim
--- grants two different things, so it says so - a single "claimed!" line left
--- the player with no idea what they'd just got. Unthrottled on purpose:
--- claiming two animals worth the same amount back to back has to show both.
-local function grantRewards(player: Player, cash: number, speed: number)
+-- Both claim paths pay out through here and nothing else calls it, so the
+-- toast lives here rather than being duplicated at each call site - it names
+-- the amount, since a bare "claimed!" left the player with no idea what they'd
+-- just got. Unthrottled on purpose: claiming two animals worth the same amount
+-- back to back has to show both.
+local function grantRewards(player: Player, cash: number)
 	CurrencyService.Add(player, cash)
-	DataManager.Add(player, "Speed", speed)
-	TreadmillService.ApplySpeed(player)
-
 	Notify.Send(player, "success", `+{NumberFormat.Format(cash)} Cash!`)
-	Notify.Send(player, "success", `+{NumberFormat.Format(speed)} Speed!`)
 end
 
 local function claimAnimalReward(player: Player, animalName: string): boolean
@@ -146,7 +141,7 @@ local function claimAnimalReward(player: Player, animalName: string): boolean
 	end
 
 	DataManager.SetOwned(player, OWNED_CATEGORY, animalName, true)
-	grantRewards(player, reward.Cash, reward.Speed)
+	grantRewards(player, reward.Cash)
 	pushUnclaimed(player)
 
 	return true
@@ -163,15 +158,14 @@ local function claimAllAnimalRewards(player: Player): number
 		return 0
 	end
 
-	local totalCash, totalSpeed = 0, 0
+	local totalCash = 0
 	for _, animalName in unclaimed do
 		local reward = IndexConfig.GetAnimalReward(animalName)
 		DataManager.SetOwned(player, OWNED_CATEGORY, animalName, true)
 		totalCash += reward.Cash
-		totalSpeed += reward.Speed
 	end
 
-	grantRewards(player, totalCash, totalSpeed)
+	grantRewards(player, totalCash)
 	pushUnclaimed(player)
 
 	return #unclaimed
@@ -186,7 +180,6 @@ local function setupPlayer(player: Player)
 end
 
 function IndexService.Start(Services)
-	TreadmillService = Services.TreadmillService
 	CurrencyService = Services.CurrencyService
 
 	for _, player in Players:GetPlayers() do

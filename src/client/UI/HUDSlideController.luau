@@ -89,7 +89,7 @@ local generation = 0
 
 -- Taken from the element's rendered size rather than its authored Size, which is
 -- what makes it right for the ones under a UIAspectRatioConstraint
--- (SpeedBackground, Night/Morning), for ActiveBoosts, whose height is entirely
+-- (Night/Morning), for ActiveBoosts, whose height is entirely
 -- AutomaticSize, and for anything sized in offsets.
 --
 -- Only meaningful while the HUD is enabled and laid out, so the last good
@@ -193,8 +193,7 @@ end
 
 -- Floaty rewrites Position every Heartbeat, so it and a slide tween would fight
 -- over the same property. Taken off for the transition and given back once the
--- element is home, the same bracket PurchaseSpeedPopupController puts around its
--- own slide. Removing the tag runs Floaty's cleanup, which puts the element back
+-- element is home. Removing the tag runs Floaty's cleanup, which puts the element back
 -- on its base position - which is why resting is read after this, not before.
 local function holdFloaty(entry: Entry)
 	if entry.floatyHeld or not CollectionService:HasTag(entry.element, Tags.Floaty) then

@@ -7,7 +7,7 @@
 	the carrier and re-packed whenever one is added or removed.
 
 	The carried list lives on AreaEggsService.CarriedEggs, not here, to break a
-	require cycle with TreadmillService - see the note over that table.
+	require cycle with WalkSpeedService - see the note over that table.
 
 	Two invariants worth keeping in mind when editing:
 	  * a rig carrying nothing is absent from CarriedEggs, never an empty list -
@@ -46,7 +46,7 @@ local Manager = require(ServerScriptService.Server.Data.Manager)
 --//Eggs Services
 local AreaEggsService = require(ServerScriptService.Server.Eggs.AreaEggsService)
 local SpawnsEggsService = require(ServerScriptService.Server.Eggs.SpawnsEggsService)
-local TreadmillService = require(ServerScriptService.Server.Plot.TreadmillService)
+local WalkSpeedService = require(ServerScriptService.Server.Player.WalkSpeedService)
 local TutorialService = require(ServerScriptService.Server.Tutorial.TutorialService)
 
 local SpawnedEggsFolder = workspace.Functional.Spawns.Eggs
@@ -59,14 +59,14 @@ local carryLifecycleTroves: { [Model]: any } = {}
 local CarryEggsService = {}
 
 -- An egg in hand scales its carrier's WalkSpeed by the area it came from
--- (CarrySpeedConfig), and TreadmillService owns that number - so every place
+-- (CarrySpeedConfig), and WalkSpeedService owns that number - so every place
 -- below that starts or ends a carry has to ask it to recompute, after
 -- AreaEggsService.CarriedEggs has been updated (that's what it reads). NPC
--- rigs carry eggs too but have no player and no Speed stat, so they're skipped.
+-- rigs carry eggs too but have no player, so they're skipped.
 local function RefreshCarrySpeed(rig: Model)
 	local player = Players:GetPlayerFromCharacter(rig)
 	if player then
-		TreadmillService.ApplySpeed(player)
+		WalkSpeedService.Apply(player)
 	end
 end
 

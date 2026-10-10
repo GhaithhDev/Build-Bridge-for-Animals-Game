@@ -42,6 +42,7 @@ local Notify = require(ReplicatedStorage.Shared.Modules.Notify)
 local ReplicatedTween = require(ReplicatedStorage.Shared.Modules.ReplicatedTween)
 
 --//Services
+local AdminService = require(ServerScriptService.Server.Admin.AdminService)
 local AnimationService = require(ServerScriptService.Server.Animation.AnimationService)
 local DataManager = require(ServerScriptService.Server.Data.Manager)
 local EquipService = require(ServerScriptService.Server.Inventory.EquipService)
@@ -51,6 +52,8 @@ local MonetizationService = require(ServerScriptService.Server.Monetization.Mone
 -- Start(Services) injection rather than requiring it back, so this stays one-way.
 local MoneyBoostService = require(ServerScriptService.Server.Currency.MoneyBoostService)
 local FriendBoostService = require(ServerScriptService.Server.Currency.FriendBoostService) -- same one-way injection as MoneyBoostService
+local ServerBoostService = require(ServerScriptService.Server.Monetization.ServerBoostService)
+local TrailsAndAurasService = require(ServerScriptService.Server.Inventory.TrailsAndAurasService)
 local SpawnsEggsService = require(ServerScriptService.Server.Eggs.SpawnsEggsService)
 local TutorialService = require(ServerScriptService.Server.Tutorial.TutorialService)
 
@@ -312,7 +315,9 @@ function AnimalsService.GetSizeMoneyMultiplier(animalName: string, scale: number
 end
 
 -- What one placed animal earns per second: its species rate, scaled by how big
--- this particular animal rolled and by its owner's Money2x pass. The single
+-- this particular animal rolled, its owner's Money2x pass and equipped
+-- trail/aura, and the timed boosts (MoneyBoost, friends, the server-wide
+-- Server Boost and admin Cash Boost). The single
 -- source of truth for both CurrencyService.Tick's real payout and the model's
 -- MoneyPerSecond attribute, so the client's floating popup can't drift from
 -- what's actually being paid.
@@ -339,8 +344,12 @@ function AnimalsService.GetAnimalMoneyPerSecond(player: Player, animalName: stri
 		perSecond *= money2x.Multiplier
 	end
 
+	perSecond *= TrailsAndAurasService.GetCashMultiplier(player)
+
 	perSecond *= MoneyBoostService.GetMultiplierForPlayer(player)
 	perSecond *= FriendBoostService.GetMultiplierForPlayer(player)
+	perSecond *= ServerBoostService.GetMultiplier()
+	perSecond *= AdminService.GetCashMultiplier()
 
 	return perSecond
 end

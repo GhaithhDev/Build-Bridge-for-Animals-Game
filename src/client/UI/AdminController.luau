@@ -103,14 +103,14 @@ local PICKER_SOURCES: { [string]: () -> { { Id: string, Title: string, Hint: str
 	Trails = function()
 		local list = {}
 		for id, item in TrailsConfig.Items do
-			table.insert(list, { Id = id, Title = item.Name, Hint = `x{item.Multiplier} Speed` })
+			table.insert(list, { Id = id, Title = item.Name, Hint = `x{item.Multiplier} Cash` })
 		end
 		return sortedByTitle(list)
 	end,
 	Auras = function()
 		local list = {}
 		for id, item in AurasConfig.Items do
-			table.insert(list, { Id = id, Title = item.Name, Hint = `x{item.Multiplier} Speed` })
+			table.insert(list, { Id = id, Title = item.Name, Hint = `x{item.Multiplier} Cash` })
 		end
 		return sortedByTitle(list)
 	end,

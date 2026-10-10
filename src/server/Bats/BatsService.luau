@@ -41,9 +41,8 @@ local CarryEggsService = require(ServerScriptService.Server.Eggs.CarryEggsServic
 local DataManager = require(ServerScriptService.Server.Data.Manager)
 local KnockbackService = require(ServerScriptService.Server.Combat.KnockbackService)
 -- Injected in Start() from Services rather than require()d here - both are only
--- read from handlers that can't run before Start has assigned them, and
--- IndexService already require()s TreadmillService, so going through the
--- Services table keeps this out of that chain.
+-- read from handlers that can't run before Start has assigned them, so going
+-- through the Services table keeps this out of their require chains.
 local IndexService
 local ZoneTrackerService
 
@@ -59,8 +58,8 @@ local lastSwingAt: { [Player]: number } = {}
 -- Swinging
 ------------------------------------------------------------------------
 
--- Reused across swings with FilterDescendantsInstances reassigned per call,
--- matching TreadmillService's proximity check. Include (not Exclude) over the
+-- Reused across swings with FilterDescendantsInstances reassigned per call.
+-- Include (not Exclude) over the
 -- other players' characters means world geometry never has to be filtered out.
 local swingOverlapParams = OverlapParams.new()
 swingOverlapParams.FilterType = Enum.RaycastFilterType.Include

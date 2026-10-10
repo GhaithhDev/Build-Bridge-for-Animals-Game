@@ -17,10 +17,6 @@ TeleportConfig.MARKER_FOLDER_PATH = { "Functional", "PlayerTeleport" }
 -- re-pivoting the character every frame.
 TeleportConfig.COOLDOWN = .2
 
--- Seconds TeleportPrep.Prepare asks callers to yield before moving a character.
--- 0 while nothing it detaches needs a client round trip. See TeleportPrep.
-TeleportConfig.CLIENT_PREP_GRACE = 0
-
 -- The floor raycast starts FLOOR_RAY_UP studs above the marker and casts
 -- FLOOR_RAY_DOWN studs down. Markers sit at ground level; the base pivot sits
 -- ~3 studs above the pen's ground with nothing collidable between them, and the
