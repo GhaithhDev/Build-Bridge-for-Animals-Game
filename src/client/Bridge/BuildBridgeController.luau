@@ -67,6 +67,7 @@ local Workspace = game:GetService("Workspace")
 local BuildBridgeConfig = require(ReplicatedStorage.Shared.Configs.BuildBridgeConfig)
 local RemoteConfig = require(ReplicatedStorage.Shared.Configs.RemoteConfig)
 local Tags = require(ReplicatedStorage.Shared.Configs.Tags)
+local TutorialConfig = require(ReplicatedStorage.Shared.Configs.TutorialConfig)
 local ZoneConfig = require(ReplicatedStorage.Shared.Configs.ZoneConfig)
 
 --//Packages
@@ -344,7 +345,10 @@ local function ScanForBuilds(rootPart: BasePart, hitboxes: { BasePart })
 	end)
 
 	local cost = math.max(BuildBridgeConfig.WoodCostPerTile, 0)
-	local affordable = if cost == 0 then #candidates else math.floor(PredictedWood() / cost)
+	-- The tutorial's first trip builds whatever Wood is left (see
+	-- TutorialConfig.FreeBridgeSections); the server still deducts what exists.
+	local free = localPlayer:GetAttribute(TutorialConfig.FreeBridgeAttribute) == true
+	local affordable = if cost == 0 or free then #candidates else math.floor(PredictedWood() / cost)
 	local count = math.min(#candidates, affordable)
 	if count <= 0 then
 		NotEnoughWood()

@@ -70,6 +70,7 @@ end
 local function ClearPlayerTutorialProgress(player: Player)
     PlayersTutorialProgress[player.UserId] = nil
     PlayersActiveSection[player.UserId] = nil
+    player:SetAttribute(TutorialConfig.FreeBridgeAttribute, nil)
 end
 
 local function IsAllCompleted(tutorialProgress)
@@ -166,6 +167,9 @@ local function RefreshActiveSection(player: Player)
 		return
 	end
 	PlayersActiveSection[player.UserId] = active
+	-- nil rather than false once it no longer applies, so the attribute is gone
+	-- for good after the tutorial instead of lingering on every veteran.
+	player:SetAttribute(TutorialConfig.FreeBridgeAttribute, if active and TutorialConfig.FreeBridgeSections[active] then true else nil)
 	local hook = active and sectionActivated[active]
 	if hook then
 		hook(player)

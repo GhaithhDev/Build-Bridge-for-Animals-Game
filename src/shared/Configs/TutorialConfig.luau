@@ -36,6 +36,7 @@ TutorialConfig.Text = {
 -- spotlit and the next section waits for the frame to close.
 TutorialConfig.CloseText = {
 	BuyAxe = "Close the shop to continue",
+	UpgradeCapacity = "Close the shop to continue",
 	BuyTrail = "Close the shop to continue",
 	DailyReward = "Close the rewards to continue",
 }
@@ -55,6 +56,20 @@ TutorialConfig.IndicatorLabel = {
 -- When BuyAxe becomes active, TutorialService drops the player at
 -- Workspace.Functional[AxeShopTeleportMarker], so they don't have to walk to the shop.
 TutorialConfig.AxeShopTeleportMarker = "AxesShopTp"
+
+-- Sections during which bridge tiles build even when the player is out of Wood
+-- (whatever Wood they do have is still spent). One chop pays exactly the 10
+-- tiles a straight crossing of the first bridge takes, but a new player follows
+-- the arrow, not the bridge: the egg it points at is often off to one side, and
+-- the way home rarely retraces the planks they built. Without this they fall,
+-- the egg goes back to its nest, and they're left on "Bring the egg home" with
+-- nothing to carry. TutorialService sets FreeBridgeAttribute on the Player
+-- while one of these is active; BuildBridgeController reads it.
+TutorialConfig.FreeBridgeSections = {
+	Steal = true,
+	PlaceEgg = true,
+}
+TutorialConfig.FreeBridgeAttribute = "TutorialFreeBridge"
 
 TutorialConfig.TargetRefreshInterval = 0.25 -- seconds between nearest-tree / nearest-egg re-picks
 TutorialConfig.ReopenDelay = 1.5 -- seconds before a frame the tutorial opened itself (DailyRewards) is reopened after being closed early

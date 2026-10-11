@@ -36,13 +36,13 @@ BuildBridgeConfig.NotEnoughWoodCooldown = 3
 -- they're stepped on. X stays narrow: tiles are ~10.5 studs wide, and a wider
 -- box straddling a column seam builds - and charges Wood for - both columns at
 -- once (X = 4 did that whenever the player walked within 2 studs of a seam).
-BuildBridgeConfig.BuildRadius = Vector3.new(1, 10, 24)
+BuildBridgeConfig.BuildRadius = Vector3.new(1, 8, 5)
 
 -- Seconds a built tile stays built before reverting to unbuilt on its own,
 -- timed per tile from the moment it was built. A tile still inside the player's
 -- BuildRadius box waits until they've walked off it. Escaping with eggs or
 -- breaking a non-VIP tree still resets every tile at once (Bridge.ResetBridge).
-BuildBridgeConfig.TileLifetime = 90
+BuildBridgeConfig.TileLifetime =  60 * 3
 
 -- Seconds between proximity scans.
 BuildBridgeConfig.CheckInterval = 0.1

@@ -28,6 +28,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 --//Configs
 local BuildBridgeConfig = require(ReplicatedStorage.Shared.Configs.BuildBridgeConfig)
 local RemoteConfig = require(ReplicatedStorage.Shared.Configs.RemoteConfig)
+local TutorialConfig = require(ReplicatedStorage.Shared.Configs.TutorialConfig)
 
 --//Packages
 local Net = require(ReplicatedStorage.Shared.Packages.Net)
@@ -53,7 +54,9 @@ local function OnBuildTiles(player: Player, tileCount: any)
 	-- No yield between this Get and the Add below, so two requests from one
 	-- player can't interleave and take the balance below zero.
 	local granted = if cost == 0 then count else math.min(count, math.floor(wood / cost))
-	if granted < count and RunService:IsStudio() then
+	-- Expected while the tutorial lets the first trip build past the balance.
+	local free = player:GetAttribute(TutorialConfig.FreeBridgeAttribute) == true
+	if granted < count and RunService:IsStudio() and not free then
 		warn(`[BuildBridge] {player.Name} built {count} tiles with Wood for {granted} - deducting what exists`)
 	end
 	if granted > 0 then
