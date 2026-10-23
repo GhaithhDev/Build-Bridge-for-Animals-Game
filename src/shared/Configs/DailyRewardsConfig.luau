@@ -27,20 +27,21 @@ local PlayerProgress = require(ReplicatedStorage.Shared.Modules.PlayerProgress)
 -- and handed to the client as plain Egg / Pet rewards, so a card shows the
 -- exact creature the claim will pay. The Cash kind stays scaled and is
 -- resolved client-side every time PlayerProgress moves.
--- MoneyBoost is the odd one out: it pays no stat at all, it starts a timed
--- multiplier on passive pet income (MoneyBoostService). Resolve leaves it alone
--- since its worth is a duration, not an amount.
+-- MoneyBoost pays no stat at all, it starts a timed multiplier on passive
+-- pet income (MoneyBoostService). FreezeGuards banks free uses of the
+-- FreezeGuards dev product (FreezeGuardsService). Resolve leaves both alone
+-- since neither is worth an amount that scales with progress.
 export type DailyReward = {
-	Type: "Cash" | "Egg" | "Pet" | "CashMinutes" | "AreaEgg" | "AreaPet" | "MoneyBoost",
-	Amount: number?, -- Cash; the minimum for CashMinutes
+	Type: "Cash" | "Egg" | "Pet" | "CashMinutes" | "AreaEgg" | "AreaPet" | "MoneyBoost" | "FreezeGuards",
+	Amount: number?, -- Cash / FreezeGuards; the minimum for CashMinutes
 	Minutes: number?, -- CashMinutes
 	DurationMinutes: number?, -- MoneyBoost; how long the multiplier runs
-	Multiplier: number?, -- MoneyBoost; label only - MoneyBoostService owns the real factor
+	Multiplier: number?, -- MoneyBoost; nil = x2
 	RareOdds: number?, -- AreaEgg / AreaPet; nil = normal odds
 	Area: string?, -- AreaEgg / AreaPet, filled in by Resolve
 	Name: string?, -- Egg: key of EggsConfig.Eggs, Pet: key of AnimalsConfig.Pets
 	Scale: number?, -- Egg / Pet; nil rolls one via EggsConfig.RollGlobalScalePercent
-	Image: string?, -- Cash kinds; the egg and pet kinds use their config Image
+	Image: string?, -- every kind but Egg / Pet, which use their config Image
 }
 
 local DailyRewardsConfig = {}
@@ -94,6 +95,9 @@ function DailyRewardsConfig.GetDisplay(reward: DailyReward): (string, string)
 		return reward.Image or "", `{reward.Minutes} min of Cash`
 	elseif reward.Type == "MoneyBoost" then
 		return reward.Image or "", `x{reward.Multiplier or 2} Money for {reward.DurationMinutes or 0} min`
+	elseif reward.Type == "FreezeGuards" then
+		local amount = reward.Amount or 1
+		return reward.Image or "", if amount == 1 then "Free Freeze Guards" else `{amount} Free Freeze Guards`
 	elseif reward.Type == "Egg" then
 		local egg = reward.Name and EggsConfig.Eggs[reward.Name]
 		return (egg and egg.Image) or reward.Image or "", reward.Name or "Egg"

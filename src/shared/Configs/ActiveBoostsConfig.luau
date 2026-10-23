@@ -21,9 +21,10 @@ export type BoostEntry = {
 return {
 	{
 		Id = "MoneyBoost",
-		DisplayName = "2x Money (Gift)",
+		DisplayName = "Money Boost",
 		Scope = "Player",
 		ValueName = "MoneyBoostRemainingSeconds",
+		MultiplierValueName = "MoneyBoostMultiplier",
 	},
 	{
 		Id = "ServerBoost",

@@ -70,8 +70,32 @@ return {
 		UnequipAllAnimals = { Name = "UnequipAllAnimals", Type = "Event" }, -- Client to server
 	},
 
+	Fuse = {
+		-- Function ({ animalId }) -> { EggName, WeightKg, Roll }?, nil when the
+		-- server refused (and toasted why), so the panel can play the reveal.
+		FusePets = { Name = "FusePets", Type = "Function" },
+	},
+
+	Mount = {
+		Mount = { Name = "MountAnimal", Type = "Event" }, -- Client to server (animalId)
+		Dismount = { Name = "DismountAnimal", Type = "Event" }, -- Client to server
+	},
+
 	Base = {
 		RequestUpgrade = { Name = "RequestBaseUpgrade", Type = "Event" }, -- Client to server
+	},
+
+	FreeGifts = {
+		GetStatus = { Name = "FreeGiftsGetStatus", Type = "Function" },
+		-- Function (tierIndex) -> { Entry, Reward, Label }?, nil when refused, so
+		-- the panel can play the spin strip onto the entry the server picked.
+		Spin = { Name = "FreeGiftsSpin", Type = "Function" },
+	},
+
+	Rebirth = {
+		-- Function () -> boolean, so the panel's button can wait out the answer
+		-- instead of letting a double-click send two requests.
+		RequestRebirth = { Name = "RequestRebirth", Type = "Function" },
 	},
 
 	Teleport = {
@@ -162,6 +186,14 @@ return {
 		-- Function (no args) -> boolean success, so the popup can wait for the
 		-- grant before closing itself.
 		Claim = { Name = "ClaimLeaveReward", Type = "Function" },
+	},
+
+	OfflineEarnings = {
+		-- Function () -> { Cash, Seconds }?, nil when there's nothing to claim.
+		GetStatus = { Name = "GetOfflineEarningsStatus", Type = "Function" },
+		-- Function () -> boolean success, so the popup can wait for the payout
+		-- before closing.
+		Claim = { Name = "ClaimOfflineEarnings", Type = "Function" },
 	},
 
 	Trees = {

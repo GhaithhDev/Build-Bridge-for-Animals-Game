@@ -65,6 +65,7 @@ local Workspace = game:GetService("Workspace")
 
 --//Configs
 local BuildBridgeConfig = require(ReplicatedStorage.Shared.Configs.BuildBridgeConfig)
+local MountConfig = require(ReplicatedStorage.Shared.Configs.MountConfig)
 local RemoteConfig = require(ReplicatedStorage.Shared.Configs.RemoteConfig)
 local Tags = require(ReplicatedStorage.Shared.Configs.Tags)
 local TutorialConfig = require(ReplicatedStorage.Shared.Configs.TutorialConfig)
@@ -280,10 +281,14 @@ end
 
 -- Every tile hitbox inside the player's build box, built or not. Decorative
 -- tile parts are CanQuery = false (see BridgeGenerationController), so the only
--- tile parts this returns are the hitboxes themselves.
+-- tile parts this returns are the hitboxes themselves. A rider's root sits
+-- MountLift studs higher than on foot, so the box drops by that much to still
+-- reach the deck under the mount's feet.
 local function QueryNearbyHitboxes(rootPart: BasePart): { BasePart }
 	local hitboxes = {}
-	for _, part in Workspace:GetPartBoundsInBox(rootPart.CFrame, BuildBridgeConfig.BuildRadius) do
+	local mountLift = localPlayer:GetAttribute(MountConfig.MOUNT_LIFT_ATTRIBUTE) or 0
+	local boxCFrame = rootPart.CFrame * CFrame.new(0, -mountLift, 0)
+	for _, part in Workspace:GetPartBoundsInBox(boxCFrame, BuildBridgeConfig.BuildRadius) do
 		if CollectionService:HasTag(part, Tags.BridgePart) then
 			table.insert(hitboxes, part)
 		end
